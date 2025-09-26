@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Early Disease & Drug Misuse Detection — Smart India Hackathon</title>
+    <meta name="description"
+        content="AI-driven early detection of disease & drug misuse. Awareness, alerts, and support for families and communities. Smart India Hackathon project." />
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        /* -------------------------
+       Global styles & variables
+       ------------------------- */
+        :root {
+            --accent-1: #0066ff;
+            --accent-2: #00c6ff;
+            --muted: #6c757d;
+            --card-radius: 14px;
+            --glass-bg: rgba(255, 255, 255, 0.06);
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(180deg, #f4f7fb, #eef4ff 60%);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* -------------------------
+       FULLSCREEN CAROUSEL SLIDES
+       ------------------------- */
+        .full-slide {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            position: relative;
+            padding: 40px;
+            box-sizing: border-box;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .slide-content {
+            max-width: 1100px;
+            width: 100%;
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .slide-text {
+            max-width: 640px;
+            text-align: left;
+        }
+
+        .slide-text h1 {
+            font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+            line-height: 1.05;
+            margin-bottom: 10px;
+        }
+
+        .slide-text p {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 1.05rem
+        }
+
+        .slide-figure {
+            width: 360px;
+            max-width: 42%;
+            text-align: center;
+        }
+
+        .slide-figure img {
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            transform: translateY(0);
+            transition: transform 0.8s cubic-bezier(.2, .9, .2, 1);
+        }
+
+        .slide-figure img:hover {
+            transform: translateY(-10px) rotate(-0.8deg);
+        }
+
+        /* gradient backgrounds */
+        .bg-grad-1 {
+            background: linear-gradient(135deg, #00A3FF 0%, #0066FF 100%);
+        }
+
+        .bg-grad-2 {
+            background: linear-gradient(135deg, #FF5B90 0%, #FF8A00 100%);
+        }
+
+        .bg-grad-3 {
+            background: linear-gradient(135deg, #34D399 0%, #10B981 100%);
+        }
+
+        .bg-grad-4 {
+            background: linear-gradient(135deg, #8B5CF6 0%, #06B6D4 100%);
+        }
+
+        .bg-grad-5 {
+            background: linear-gradient(135deg, #F59E0B 0%, #F97316 100%);
+        }
+
+        .bg-grad-6 {
+            background: linear-gradient(135deg, #111827 0%, #1F2937 100%);
+        }
+
+        .bg-grad-7 {
+            background: linear-gradient(135deg, #0EA5E9 0%, #7C3AED 100%);
+        }
+
+        .bg-grad-8 {
+            background: linear-gradient(135deg, #06B6D4 0%, #6366F1 100%);
+        }
+
+        /* glass card for overlay content used in other sections */
+        .glass-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
+            border-radius: var(--card-radius);
+            padding: 18px;
+            box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: #fff;
+        }
+
+        /* other sections */
+        section.project-section {
+            padding: 80px 0;
+        }
+
+        .section-heading {
+            font-weight: 700;
+            margin-bottom: 18px;
+            font-size: 1.5rem;
+            color: #0b1320;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        /* responsive tweaks */
+        @media (max-width: 900px) {
+            .slide-figure {
+                width: 80%;
+                max-width: 420px;
+                margin: 0 auto;
+            }
+
+            .slide-text {
+                text-align: center;
+                max-width: 100%;
+            }
+
+            .slide-content {
+                flex-direction: column-reverse;
+            }
+        }
+
+        /* tiny helper */
+        .badge-soft {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 999px;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.06);
+            margin-right: 12px;
+        }
+
+        /* CTA */
+        .cta-btn {
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+
+        /* small footer */
+        footer {
+            padding: 28px 0;
+            background: #041124;
+            color: #cfe9ff;
+            text-align: center;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="#">EarlyDetect ⚕️</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMain">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item"><a class="nav-link" href="#slides">Slides</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#approach">Approach</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#demo">Demo</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#analytics">Analytics</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#team">Team</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+                    <li class="nav-item ms-3">
+                        <button class="btn btn-outline-light btn-sm" id="downloadSummaryBtn">Download Summary</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- NOTE: Navbar removed as per request (header/slide names removed). -->
+
+    <!-- DYNAMIC SLIDER: container where JS will inject many slides from a content array -->
+    <div id="slides" class="position-relative">
+        <!-- Slider will be injected here -->
+    </div>
+
+    <!-- CORE SECTIONS (below slider) -->
+    <main class="container">
+        <!-- Approach / Workflow -->
+        <section id="approach" class="project-section">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h2 class="section-heading">Approach & Workflow</h2>
+                    <p class="muted">We combine data collection, behavioral analysis, and machine learning to detect
+                        early signs of drug misuse and disease. The typical workflow:</p>
+                    <ol>
+                        <li><strong>Data Intake:</strong> Surveys, wearable vitals, image uploads, school/parent
+                            reports.</li>
+                        <li><strong>Feature Extraction:</strong> Normalize vitals, extract behavioral indicators, NLP on
+                            text responses.</li>
+                        <li><strong>Model Evaluation:</strong> Ensemble of classification models (symptom-based,
+                            image-based, behavior-based).</li>
+                        <li><strong>Alerting & Support:</strong> Automated alerts to parents + recommended local help
+                            centers.</li>
+                        <li><strong>Feedback Loop:</strong> Human-in-the-loop validation and model retraining to reduce
+                            bias.</li>
+                    </ol>
+                    <p class="muted">This project focuses on early detection to avoid escalation and to enable timely
+                        intervention.</p>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <img src="./img1.png" alt="Workflow 3d" class="img-fluid rounded-3 shadow" style="max-width:420px;">
+                </div>
+            </div>
+        </section>
+
+        <!-- Solutions & Features -->
+        <section id="solutions" class="project-section bg-white">
+            <div class="row">
+                <div class="col-12 text-center mb-4">
+                    <h3 class="section-heading">Solutions & Key Features</h3>
+                    <p class="muted">A comprehensive platform: detection, awareness, support & analytics.</p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4">
+                    <div class="p-4 h-100 shadow-sm rounded-3">
+                        <div class="d-flex align-items-start">
+                            <div class="feature-icon bg-white me-3"><img
+                                    src="https://img.icons8.com/ios-filled/48/000000/brain.png" width="22" alt=""></div>
+                            <div>
+                                <h5>AI-Powered Detection</h5>
+                                <p class="muted mb-0">Behavioral & symptom models flag probable risks; image models
+                                    detect physical indicators.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="p-4 h-100 shadow-sm rounded-3">
+                        <div class="d-flex align-items-start">
+                            <div class="feature-icon bg-white me-3"><img
+                                    src="https://img.icons8.com/ios-filled/50/000000/alarm.png" width="22" alt=""></div>
+                            <div>
+                                <h5>Real-time Alerts</h5>
+                                <p class="muted mb-0">Automated SMS / Email alerts to guardians with recommended action
+                                    steps and nearby help centers.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="p-4 h-100 shadow-sm rounded-3">
+                        <div class="d-flex align-items-start">
+                            <div class="feature-icon bg-white me-3"><img
+                                    src="https://img.icons8.com/ios-filled/50/000000/lock.png" width="22" alt=""></div>
+                            <div>
+                                <h5>Privacy & Security</h5>
+                                <p class="muted mb-0">Encrypted data storage, role-based access, and anonymized datasets
+                                    for research.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="p-4 h-100 shadow-sm rounded-3">
+                        <div class="d-flex align-items-start">
+                            <div class="feature-icon bg-white me-3"><img
+                                    src="https://img.icons8.com/ios-filled/50/000000/teacher.png" width="22" alt="">
+                            </div>
+                            <div>
+                                <h5>Awareness Resources</h5>
+                                <p class="muted mb-0">Guides, educational videos, and local outreach program templates
+                                    for schools and parents.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="p-4 h-100 shadow-sm rounded-3">
+                        <div class="d-flex align-items-start">
+                            <div class="feature-icon bg-white me-3"><img
+                                    src="https://img.icons8.com/ios-filled/50/000000/analytics.png" width="22" alt="">
+                            </div>
+                            <div>
+                                <h5>Analytics Dashboard</h5>
+                                <p class="muted mb-0">Community-level trends, risk heatmaps, and intervention impact
+                                    tracking.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="p-4 h-100 shadow-sm rounded-3">
+                        <div class="d-flex align-items-start">
+                            <div class="feature-icon bg-white me-3"><img
+                                    src="https://img.icons8.com/ios-filled/50/000000/phone.png" width="22" alt=""></div>
+                            <div>
+                                <h5>Helpline Integration</h5>
+                                <p class="muted mb-0">Direct call/sms links to nearby rehab centers, doctors and
+                                    counselors from the app.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Demo: Simulated detection -->
+        <section id="demo" class="project-section">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h3 class="section-heading">Live Demo — Simulated Prediction</h3>
+                    <p class="muted">Try a quick simulated detection. This demo mocks model results for
+                        presentation/demo purposes. For production, wire to your ML backend.</p>
+
+                    <form id="demoForm" class="mb-3">
+                        <div class="mb-3">
+                            <label class="form-label">Name (for record)</label>
+                            <input id="demoName" class="form-control" placeholder="e.g. Rahul" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Age</label>
+                            <input id="demoAge" type="number" min="5" max="120" class="form-control"
+                                placeholder="e.g. 17" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Symptoms / Observations</label>
+                            <textarea id="demoText" class="form-control" rows="3"
+                                placeholder="Sleeping pattern changes, mood swings, declining grades..."></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Optional: upload an image (URL)</label>
+                            <input id="demoImage" class="form-control" placeholder="Paste image URL (or leave blank)" />
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="button" id="runDemoBtn" class="btn btn-primary cta-btn">Run
+                                Prediction</button>
+                            <button type="button" id="clearDemoBtn" class="btn btn-outline-secondary">Clear</button>
+                        </div>
+                    </form>
+
+                    <div id="demoResult" class="p-3 rounded-3"
+                        style="display:none; background:#f8fafc; border:1px solid #e6eef8;">
+                        <h5 id="demoLabel">Result</h5>
+                        <p id="demoMsg" class="mb-0"></p>
+                        <div class="mt-3">
+                            <strong>Confidence:</strong> <span id="demoConfidence">--</span>
+                        </div>
+                        <div id="demoAdvice" class="mt-2 muted"></div>
+                    </div>
+
+                </div>
+                <div class="col-lg-6 text-center">
+                    <img src="./img0.png" class="img-fluid rounded-3 shadow" alt="Demo 3D" style="max-width:520px;">
+                </div>
+            </div>
+        </section>
+
+        <!-- Analytics (chart) -->
+        <section id="analytics" class="project-section bg-white">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <h3 class="section-heading">Analytics — Community Risk Overview</h3>
+                    <p class="muted">Mock dashboard showing how analytics could look. Data shown is simulated for demo.
+                    </p>
+                </div>
+            </div>
+
+            <div class="row align-items-center gy-4">
+                <div class="col-lg-8">
+                    <canvas id="riskChart" style="width:100%;height:380px"></canvas>
+                </div>
+                <div class="col-lg-4">
+                    <div class="p-3 shadow-sm rounded-3" style="background:#fff;">
+                        <h5>Highlights</h5>
+                        <ul class="muted">
+                            <li>Top risk age group: 15–19</li>
+                            <li>Most reported symptom: Sleep disruption</li>
+                            <li>Recommended focus: School outreach & parental workshops</li>
+                        </ul>
+                        <hr>
+                        <button class="btn btn-outline-primary btn-sm" id="simulateDataBtn">Simulate New Data</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ + Future -->
+        <section id="faq" class="project-section">
+            <div class="row">
+                <div class="col-md-8">
+                    <h3 class="section-heading">Frequently Asked Questions</h3>
+                    <div class="accordion" id="faqAcc">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header"><button class="accordion-button" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#faq1">How accurate is the
+                                    detection?</button></h2>
+                            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAcc">
+                                <div class="accordion-body muted">This demo shows conceptual output. Accuracy depends on
+                                    data quality, model training, and real-world validation. We recommend
+                                    human-in-the-loop verification for critical cases.</div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header"><button class="accordion-button collapsed" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#faq2">Is personal data safe?</button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+                                <div class="accordion-body muted">Yes — production systems must implement encryption at
+                                    rest & transit, role-based access, and data minimization. For the hackathon, this
+                                    demo uses no persisted personal data.</div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header"><button class="accordion-button collapsed" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#faq3">Can this integrate with
+                                    hospitals?</button></h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+                                <div class="accordion-body muted">Yes — via secure APIs and HL7/FHIR adapters.
+                                    Integration enables seamless referral and records sharing (with consent).</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <h5 class="section-heading">Future Scope</h5>
+                    <ul class="muted">
+                        <li>Mobile app with wearables support (continuous vitals).</li>
+                        <li>Hospital integration and automated referral pathways.</li>
+                        <li>Multi-lingual outreach & low-bandwidth mode.</li>
+                        <li>Improved models (explainable AI & bias audits).</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Team -->
+        <section id="team" class="project-section bg-white">
+            <div class="text-center mb-4">
+                <h3 class="section-heading">Our Team</h3>
+                <p class="muted">Meet the students building this project for Smart India Hackathon</p>
+            </div>
+
+            <div class="row g-3 justify-content-center">
+                <!-- Cards - can be expanded -->
+                <div class="col-sm-6 col-md-4 col-lg-2">
+                    <div class="text-center p-3 h-100 rounded-3 shadow-sm" style="background:#fff;">
+                        <img src="https://img.icons8.com/ios-filled/100/000000/user-male-circle.png" alt="Himaja"
+                            class="rounded-circle mb-2" width="72">
+                        <h6 class="mb-0">Himaja</h6><small class="muted d-block">Team Leader</small>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-md-4 col-lg-2">
+                    <div class="text-center p-3 h-100 rounded-3 shadow-sm" style="background:#fff;">
+                        <img src="https://img.icons8.com/ios-filled/100/000000/user-male-circle.png"
+                            alt="ChinnaReddaiah" class="rounded-circle mb-2" width="72">
+                        <h6 class="mb-0">ChinnaReddaiah</h6><small class="muted d-block">Developer</small>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-md-4 col-lg-2">
+                    <div class="text-center p-3 h-100 rounded-3 shadow-sm" style="background:#fff;">
+                        <img src="https://img.icons8.com/ios-filled/100/000000/user-female-circle.png" alt="Koyalatha"
+                            class="rounded-circle mb-2" width="72">
+                        <h6 class="mb-0">Koyalatha</h6><small class="muted d-block">ML</small>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-md-4 col-lg-2">
+                    <div class="text-center p-3 h-100 rounded-3 shadow-sm" style="background:#fff;">
+                        <img src="https://img.icons8.com/ios-filled/100/000000/user-female-circle.png" alt="Harishtha"
+                            class="rounded-circle mb-2" width="72">
+                        <h6 class="mb-0">Harishtha</h6><small class="muted d-block">Frontend</small>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-md-4 col-lg-2">
+                    <div class="text-center p-3 h-100 rounded-3 shadow-sm" style="background:#fff;">
+                        <img src="https://img.icons8.com/ios-filled/100/000000/user-female-circle.png" alt="Lakshimi"
+                            class="rounded-circle mb-2" width="72">
+                        <h6 class="mb-0">Lakshimi Prasana</h6><small class="muted d-block">Design</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact -->
+        <section id="contact" class="project-section">
+            <div class="row">
+                <div class="col-lg-6">
+                    <h3 class="section-heading">Contact & Project Details</h3>
+                    <p class="muted">Reach out for collaboration, datasets, or demo requests.</p>
+                    <ul class="muted">
+                        <li><strong>Team Leader:</strong> Himaja</li>
+                        <li><strong>Members:</strong> ChinnaReddaiah, Koyalatha, Harishtha, Lakshimi Prasana</li>
+                        <li><strong>Phone:</strong> 8328155474</li>
+                        <li><strong>Email:</strong> <a
+                                href="mailto:chinnareddaiah38@gmail.com">chinnareddaiah38@gmail.com</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-6">
+                    <h5 class="section-heading">Send us a note</h5>
+                    <form id="contactForm">
+                        <div class="mb-3">
+                            <label class="form-label">Your name</label>
+                            <input name="name" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input name="email" type="email" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Message</label>
+                            <textarea name="msg" class="form-control" rows="3" required></textarea>
+                        </div>
+                        <button class="btn btn-primary" type="submit">Send</button>
+                        <small class="d-block mt-2 muted">*This demo form does not send emails. Hook to your backend or
+                            an email service for production.</small>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="row align-items-center gy-2">
+                <div class="col-md-6 text-md-start">© <span id="year">2025</span> Smart India Hackathon — EarlyDetect
+                </div>
+                <div class="col-md-6 text-md-end muted">Built by Team — Himaja, ChinnaReddaiah, Koyalatha, Harishtha,
+                    Lakshimi Prasana</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        /*******************************************************************
+         * Dynamic Slide & Page Generator (MODIFIED)
+         * - slides array contains all slide objects (title, subtitle, body, image, bgClass)
+         * - JS will create a large multi-slide carousel (auto-advance + manual)
+         * - Adjusted per your request: auto-advance now 3000ms, navbar removed.
+         *******************************************************************/
+        const slides = [
+            {
+                id: 'title',
+                title: 'Early Disease & Drug Misuse Detection',
+                subtitle: 'Detect risks earlier. Save lives sooner.',
+                body: 'An integrated platform focusing on AI-driven early-warning, awareness and support systems for families and communities.',
+                image: './img5.png',
+                bg: 'bg-grad-1'
+            },
+            {
+                id: 'problem-1',
+                title: 'Problem — Silent Crisis',
+                subtitle: 'Early signals are missed',
+                body: 'Many youth show subtle behavioral and physiological changes that are often misinterpreted. Detecting these early reduces irreversible harm.',
+                image: './img6.png',
+                bg: 'bg-grad-2'
+            },
+            {
+                id: 'problem-2',
+                title: 'Why it happens',
+                subtitle: 'Root causes',
+                body: 'Limited awareness, social stigma, lack of monitoring tools, delayed access to mental health services, and transient risk behaviors contribute to late interventions.',
+                image: './img2.png',
+                bg: 'bg-grad-2'
+            },
+            {
+                id: 'solution-1',
+                title: 'Our Solution — Multimodal Detection',
+                subtitle: 'Behavior + physiology + image analysis',
+                body: 'We combine questionnaire data, wearable vitals, and image evidence (with consent) to make an evidence-based early risk assessment.',
+                image: './img3.png',
+                bg: 'bg-grad-3'
+            },
+            {
+                id: 'solution-2',
+                title: 'Support System',
+                subtitle: 'Guidance & referrals',
+                body: 'Automated notifications for guardians, link-to-care pathways, and a human-in-the-loop verification step to reduce false positives.',
+                image: './img4.png',
+                bg: 'bg-grad-3'
+            },
+            {
+                id: 'features-1',
+                title: 'Key Feature: Explainability',
+                subtitle: 'Explainable AI',
+                body: 'Each prediction is accompanied by an explanation of contributing factors to help parents and clinicians understand the reasoning.',
+                image: './img7.png',
+                bg: 'bg-grad-4'
+            },
+            {
+                id: 'features-2',
+                title: 'Key Feature: Privacy',
+                subtitle: 'Data protection',
+                body: 'Design follows privacy-by-default: encryption, anonymization, secure consent, and role-based access control.',
+                image: './img9.png',
+                bg: 'bg-grad-4'
+            },
+            {
+                id: 'impact-1',
+                title: 'Impact — Healthier Communities',
+                subtitle: 'Measure impact',
+                body: 'Early detection reduces hospitalizations and social costs. Education & outreach create sustained awareness.',
+                image: './img8.png',
+                bg: 'bg-grad-5'
+            },
+            {
+                id: 'tech-1',
+                title: 'Technology Stack',
+                subtitle: 'What we use',
+                body: 'Frontend: Bootstrap 5, JS. Backend: Python Flask (or Node). DB: PostgreSQL / MongoDB. ML: scikit-learn, TensorFlow / PyTorch. Hosting: Cloud VM / Serverless.',
+                image: './img12.png',
+                bg: 'bg-grad-6'
+            },
+            {
+                id: 'demo-slide',
+                title: 'Live Demo',
+                subtitle: 'Try the simulated predictor below',
+                body: 'Enter sample observations to see a mock risk score and recommended steps.',
+                image: './img11.avif',
+                bg: 'bg-grad-7'
+            },
+            {
+                id: 'contact-slide',
+                title: 'Contact & Next Steps',
+                subtitle: 'Work with us',
+                body: 'We welcome collaborators, hospitals, and institutions for data partnerships and piloting.',
+                image: './img10.png',
+                bg: 'bg-grad-8'
+            }
+            // Add more slides here by copying the object structure above.
+        ];
+
+        // helper to create the DOM for the slides container
+        function buildSlides() {
+            const container = document.getElementById('slides');
+            container.innerHTML = ''; // reset
+
+            // wrapper for carousel
+            const carouselId = 'dynamicCarousel';
+            const carousel = document.createElement('div');
+            carousel.className = 'carousel slide carousel-fade';
+            carousel.id = carouselId;
+            carousel.setAttribute('data-bs-ride', 'carousel');
+            carousel.setAttribute('data-bs-interval', '3000'); // <-- auto-advance 3000ms as requested
+
+            // inner
+            const inner = document.createElement('div');
+            inner.className = 'carousel-inner';
+
+            slides.forEach((s, idx) => {
+                const item = document.createElement('div');
+                item.className = 'carousel-item full-slide ' + (s.bg || 'bg-grad-1');
+                if (idx === 0) item.classList.add('active');
+
+                // content wrapper
+                const content = document.createElement('div');
+                content.className = 'slide-content container';
+
+                // left text
+                const textWrap = document.createElement('div');
+                textWrap.className = 'slide-text';
+                const h1 = document.createElement('h1'); h1.innerText = s.title;
+                const sub = document.createElement('h5'); sub.innerText = s.subtitle; sub.style.opacity = 0.95; sub.style.fontWeight = 600; sub.style.marginTop = '6px';
+                const p = document.createElement('p'); p.innerText = s.body;
+                textWrap.appendChild(h1);
+                textWrap.appendChild(sub);
+                textWrap.appendChild(p);
+
+                // CTA buttons for certain slides
+                if (s.id === 'title') {
+                    const btnGroup = document.createElement('div');
+                    btnGroup.className = 'mt-4';
+                    const demoBtn = document.createElement('button');
+                    demoBtn.className = 'btn btn-light btn-lg me-2';
+                    demoBtn.innerText = 'Try Demo';
+                    demoBtn.onclick = () => { const runBtn = document.getElementById('runDemoBtn'); if (runBtn) { runBtn.click(); } else { window.location.hash = '#demo'; } };
+                    const learnBtn = document.createElement('a');
+                    learnBtn.className = 'btn btn-outline-light btn-lg';
+                    learnBtn.innerText = 'Learn More';
+                    learnBtn.href = '#approach';
+                    btnGroup.appendChild(demoBtn);
+                    btnGroup.appendChild(learnBtn);
+                    textWrap.appendChild(btnGroup);
+                }
+
+                // right figure
+                const figureWrap = document.createElement('div');
+                figureWrap.className = 'slide-figure';
+                const img = document.createElement('img');
+                img.src = s.image;
+                img.alt = s.title + ' image';
+                figureWrap.appendChild(img);
+
+                // assemble
+                content.appendChild(textWrap);
+                content.appendChild(figureWrap);
+                item.appendChild(content);
+                inner.appendChild(item);
+            });
+
+            // controls (prev/next) - keep for manual navigation
+            const prevButton = document.createElement('button');
+            prevButton.className = 'carousel-control-prev';
+            prevButton.type = 'button';
+            prevButton.setAttribute('data-bs-target', '#' + carouselId);
+            prevButton.setAttribute('data-bs-slide', 'prev');
+            prevButton.innerHTML = `<span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span>`;
+
+            const nextButton = document.createElement('button');
+            nextButton.className = 'carousel-control-next';
+            nextButton.type = 'button';
+            nextButton.setAttribute('data-bs-target', '#' + carouselId);
+            nextButton.setAttribute('data-bs-slide', 'next');
+            nextButton.innerHTML = `<span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span>`;
+
+            // indicators
+            const indicators = document.createElement('div');
+            indicators.className = 'carousel-indicators';
+            slides.forEach((_, i) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.setAttribute('data-bs-target', '#' + carouselId);
+                btn.setAttribute('data-bs-slide-to', String(i));
+                if (i === 0) btn.className = 'active';
+                indicators.appendChild(btn);
+            });
+
+            // add to carousel
+            carousel.appendChild(indicators);
+            carousel.appendChild(inner);
+            carousel.appendChild(prevButton);
+            carousel.appendChild(nextButton);
+
+            // attach
+            container.appendChild(carousel);
+        }
+
+        // build slides on load
+        buildSlides();
+
+        /*******************************************************************
+         * Demo simulator logic (mockPredict)
+         *******************************************************************/
+        function mockPredict({ age, text, imageUrl }) {
+            let score = 0.05;
+            const keywords = ['sleep', 'sleeping', 'grades', 'absent', 'withdrawn', 'angry', 'mood', 'steal', 'secret', 'needle', 'pupil', 'red eyes'];
+            const lower = (text || '').toLowerCase();
+            for (const k of keywords) if (lower.includes(k)) score += 0.12;
+            if (age >= 13 && age <= 22) score += 0.14;
+            if ((Math.random() * 1) > 0.75) score += 0.06;
+            if (imageUrl && imageUrl.trim().length > 5) score += 0.08;
+            score = Math.max(0, Math.min(0.99, score));
+            const confidence = Math.round((0.5 + score * 0.5) * 100);
+            let label = 'Low';
+            if (score > 0.5) label = 'High';
+            else if (score > 0.25) label = 'Medium';
+            const advice = label === 'High'
+                ? 'Seek immediate contact with a healthcare professional or counselor. Consider supervised evaluation and family meeting.'
+                : label === 'Medium'
+                    ? 'Monitor closely, set up a structured conversation with the person, and consult a counselor if symptoms persist.'
+                    : 'Low risk: continue routine monitoring and provide supportive conversation.'
+            return { label, score: Math.round(score * 100) / 100, confidence, advice };
+        }
+
+        // wire up demo form
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('runDemoBtn')?.addEventListener('click', () => {
+                const name = document.getElementById('demoName').value || 'Unknown';
+                const age = parseInt(document.getElementById('demoAge').value) || 0;
+                const text = document.getElementById('demoText').value || '';
+                const imageUrl = document.getElementById('demoImage').value || '';
+                const demoResult = document.getElementById('demoResult');
+                demoResult.style.display = 'block';
+                document.getElementById('demoLabel').innerText = 'Processing...';
+                document.getElementById('demoMsg').innerText = 'Running lightweight analysis (mock).';
+                document.getElementById('demoConfidence').innerText = '—';
+                setTimeout(() => {
+                    const res = mockPredict({ name, age, text, imageUrl });
+                    document.getElementById('demoLabel').innerText = `Prediction: ${res.label} Risk`;
+                    document.getElementById('demoMsg').innerText = `Score: ${res.score} — ${res.advice}`;
+                    document.getElementById('demoConfidence').innerText = `${res.confidence}%`;
+                    document.getElementById('demoAdvice').innerText = `Recommended Next Steps: ${res.advice}`;
+                }, 800 + Math.random() * 900);
+            });
+
+            document.getElementById('clearDemoBtn')?.addEventListener('click', () => {
+                document.getElementById('demoName').value = '';
+                document.getElementById('demoAge').value = '';
+                document.getElementById('demoText').value = '';
+                document.getElementById('demoImage').value = '';
+                document.getElementById('demoResult').style.display = 'none';
+            });
+
+            document.getElementById('contactForm')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                alert('Thanks! Your message is captured locally for demo. Hook this to a backend or email API for production.');
+                e.target.reset();
+            });
+
+            document.getElementById('downloadSummaryBtn')?.addEventListener('click', () => {
+                const summary = {
+                    project: 'Early Disease & Drug Misuse Detection',
+                    description: 'AI-powered early detection, parental alerts, and community analytics.',
+                    team: ['Himaja', 'ChinnaReddaiah', 'Koyalatha', 'Harishtha', 'Lakshimi Prasana'],
+                    contact: { phone: '8328155474', email: 'chinnareddaiah38@gmail.com' },
+                    features: ['AI detection', 'Alerts', 'Privacy', 'Analytics', 'Support integration']
+                };
+                const blob = new Blob([JSON.stringify(summary, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = 'earlydetect-summary.json';
+                document.body.appendChild(a); a.click();
+                a.remove(); URL.revokeObjectURL(url);
+            });
+
+            initChart();
+            document.getElementById('simulateDataBtn')?.addEventListener('click', () => { updateChartRandom(); });
+            document.getElementById('year').innerText = new Date().getFullYear();
+        });
+
+        /*******************************************************************
+         * Analytics chart
+         *******************************************************************/
+        let riskChart;
+        function initChart() {
+            const ctx = document.getElementById('riskChart').getContext('2d');
+            const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const data = Array.from({ length: 12 }, () => Math.round(10 + Math.random() * 45));
+            riskChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Risk Index (community)',
+                            data,
+                            tension: 0.35,
+                            fill: true,
+                            backgroundColor: 'rgba(14,165,233,0.12)',
+                            borderColor: 'rgba(14,165,233,1)',
+                            pointRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    }
+                }
+            });
+        }
+
+        function updateChartRandom() {
+            if (!riskChart) return;
+            const newData = Array.from({ length: 12 }, () => Math.round(8 + Math.random() * 60));
+            riskChart.data.datasets[0].data = newData;
+            riskChart.update();
+        }
+
+        /*******************************************************************
+         * Accessibility & Keyboard navigation for slides
+         *******************************************************************/
+        document.addEventListener('keydown', (ev) => {
+            const code = ev.key;
+            if (code === 'ArrowLeft') {
+                const prevBtn = document.querySelector('.carousel-control-prev');
+                prevBtn && prevBtn.click();
+            } else if (code === 'ArrowRight') {
+                const nextBtn = document.querySelector('.carousel-control-next');
+                nextBtn && nextBtn.click();
+            }
+        });
+
+    </script>
+</body>
+
+</html>
